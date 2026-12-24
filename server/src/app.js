@@ -4,6 +4,7 @@ const morgan = require('morgan');
 const helmet = require('helmet');
 
 const routes = require('./routes');
+const { pingDB } = require('./config/db');
 const { useCases, COMPLIANCE_STATUS } = require('./config/useCases');
 const { requireAuth } = require('./middleware/authMiddleware');
 const { authLimiter, globalLimiter } = require('./middleware/rateLimit');
@@ -52,6 +53,15 @@ app.use(globalLimiter);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
+});
+
+app.get('/api/health/db', async (req, res) => {
+  try {
+    if (await pingDB()) return res.json({ status: 'ok', db: 'up' });
+  } catch (err) {
+    console.error('DB health check failed:', err.message);
+  }
+  res.status(503).json({ status: 'error', db: 'down' });
 });
 
 app.get('/api/use-cases', (req, res) => {

@@ -188,3 +188,9 @@ sidebar shows only the modules that user's role has access to (see
   require `Authorization: Bearer <token>`.
 - The frontend's `AuthContext` stores the token and attaches it to every
   API request; an expired or missing token redirects to `/login`.
+
+## Keeping the free database awake
+
+A free Atlas M0 cluster pauses itself after about 30 days with no connections, and the server then exits on startup because it can't connect. `.github/workflows/db-keepalive.yml` connects to the database every Monday to prevent that. It needs one repository secret, `MONGODB_URI`, set to the same connection string the server uses (Settings → Secrets and variables → Actions). You can run it by hand from the Actions tab.
+
+`GET /api/health/db` returns 200 when the server can reach the database and 503 when it can't.
